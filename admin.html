@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Absensi</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container">
+
+<!-- ================= LOGIN ================= -->
+<section id="loginSection">
+<h2>Login Admin</h2>
+<input id="username" placeholder="Username">
+<input id="password" type="password" placeholder="Password">
+<button onclick="login()">Masuk</button>
+</section>
+
+<!-- ================= ADMIN ================= -->
+<section id="adminSection" class="hidden">
+
+<header style="display:flex;justify-content:space-between;align-items:center">
+<h2>Dashboard Admin</h2>
+<button onclick="logout()">Logout</button>
+</header>
+
+<!-- ================= DATA ABSENSI ================= -->
+<h3>Data Absensi</h3>
+<table>
+<thead>
+<tr>
+    <th>Tanggal</th>
+    <th>Nama Tentor</th>
+    <th>Nama Siswa</th>
+    <th>Jumlah Siswa</th>
+    <th>Tingkat</th>
+    <th>Status</th>
+    <th>Durasi (menit)</th>
+    <th>Aksi</th>
+</tr>
+</thead>
+<tbody id="tabelAbsensi"></tbody>
+</table>
+
+<!-- ================= REKAP BULANAN ================= -->
+<h3 id="judulRekap">Rekap Absensi Bulan</h3>
+
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin:10px 0">
+<select id="bulan">
+<option value="">Pilih Bulan</option>
+<option value="0">Januari</option>
+<option value="1">Februari</option>
+<option value="2">Maret</option>
+<option value="3">April</option>
+<option value="4">Mei</option>
+<option value="5">Juni</option>
+<option value="6">Juli</option>
+<option value="7">Agustus</option>
+<option value="8">September</option>
+<option value="9">Oktober</option>
+<option value="10">November</option>
+<option value="11">Desember</option>
+</select>
+
+<input id="tahun" type="number" style="width:120px">
+<button onclick="buatRekap()">Tampilkan</button>
+<button onclick="exportExcel()">Export Excel</button>
+</div>
+
+<table>
+<thead>
+<tr>
+    <th>Nama Tentor</th>
+    <th>Nama Siswa</th>
+    <th>Tingkat</th>
+    <th>Jumlah Pertemuan</th>
+    <th>Total Durasi (menit)</th>
+</tr>
+</thead>
+<tbody id="rekapBulanan"></tbody>
+</table>
+
+</section>
+</div>
+
+<script>
+const ADMIN_USER = "admin";
+const ADMIN_PASS = "admin123";
+let rekapData = [];
+
+/* ================= INIT ================= */
+window.onload = () => {
+    localStorage.getItem("adminLogin")==="true" ? showAdmin() : showLogin();
+
+    const now = new Date();
+    tahun.value = now.getFullYear();
+    bulan.value = now.getMonth();
+
+    updateJudul();
+};
+
+/* ================= JUDUL OTOMATIS ================= */
+function updateJudul(){
+    if(bulan.value===""){
+        judulRekap.innerText = "Rekap Absensi Bulan";
+        return;
+    }
+    const namaBulan = bulan.options[bulan.selectedIndex].text;
+    judulRekap.innerText = `Rekap Absensi Bulan ${namaBulan} ${tahun.value}`;
+}
+
+bulan.addEventListener("change", updateJudul);
+tahun.addEventListener("change", updateJudul);
+
+/* ================= LOGIN ================= */
+function login(){
+    if(username.value===ADMIN_USER && password.value===ADMIN_PASS){
+        localStorage.setItem("adminLogin","true");
+        showAdmin();
+    } else {
+        alert("Username atau password salah");
+    }
+}
+
+function logout(){
+    if(confirm("Logout dari admin?")){
+        localStorage.removeItem("adminLogin");
+        showLogin();
+    }
+}
+
+function showAdmin(){
+    loginSection.classList.add("hidden");
+    adminSection.classList.remove("hidden");
+    loadData();
+}
+
+function showLogin(){
+    loginSection.classList.remove("hidden");
+    adminSection.classList.add("hidden");
+}
+
+/* ================= DATA ABSENSI ================= */
+function loadData(){
+    let data = JSON.parse(localStorage.getItem("absensi")) || [];
+
+    // NORMALISASI (ANTI UNDEFINED)
+    data = data.map(d => ({
+        ...d,
+        status: d.status || "Hadir",
+        durasi: d.durasi || 90,
+        jumlahSiswa: d.jumlahSiswa || 1
+    }));
+
+    localStorage.setItem("absensi", JSON.stringify(data));
+
+    tabelAbsensi.innerHTML = data.map((d,i)=>`
+    <tr>
+        <td>${d.tanggal}</td>
+        <td>${d.tentor}</td>
+        <td>${d.siswa}</td>
+        <td>${d.jumlahSiswa}</td>
+        <td>${d.tingkatan}</td>
+        <td>${d.status}</td>
+        <td>${d.durasi}</td>
+        <td><button onclick="hapus(${i})">Hapus</button></td>
+    </tr>
+    `).join("");
+}
+
+function hapus(i){
+    let data = JSON.parse(localStorage.getItem("absensi")) || [];
+    if(confirm("Hapus data ini?")){
+        data.splice(i,1);
+        localStorage.setItem("absensi", JSON.stringify(data));
+        loadData();
+    }
+}
+
+/* ================= REKAP BULANAN ================= */
+function buatRekap(){
+    let data = JSON.parse(localStorage.getItem("absensi")) || [];
+    let b = bulan.value;
+    let t = tahun.value;
+
+    if(b==="" || !t){
+        alert("Pilih bulan dan tahun");
+        return;
+    }
+
+    let map = {};
+
+    data.forEach(d=>{
+        if((d.status || "Hadir")!=="Hadir") return;
+
+        let tg = new Date(d.tanggal.split('/').reverse().join('-'));
+        if(tg.getMonth()==b && tg.getFullYear()==t){
+
+            let key = d.tentor + "|" + d.siswa;
+            if(!map[key]){
+                map[key] = {
+                    tentor: d.tentor,
+                    siswa: d.siswa,
+                    tingkatan: d.tingkatan,
+                    pertemuan: 0,
+                    durasi: 0,
+                };
+            }
+            map[key].pertemuan++;
+            map[key].durasi += d.durasi;
+        }
+    });
+
+    rekapData = Object.values(map);
+
+    rekapBulanan.innerHTML = rekapData.map(r=>`
+    <tr>
+        <td>${r.tentor}</td>
+        <td>${r.siswa}</td>
+        <td>${r.tingkatan}</td>
+        <td>${r.pertemuan} kali</td>
+        <td>${r.durasi}</td>
+    </tr>
+    `).join("");
+}
+
+/* ================= EXPORT EXCEL ================= */
+function exportExcel(){
+    if(!rekapData.length){
+        alert("Data rekap masih kosong");
+        return;
+    }
+
+    const namaBulan = bulan.options[bulan.selectedIndex].text;
+    const t = tahun.value;
+
+    let csv = `REKAP ABSENSI BULAN ${namaBulan.toUpperCase()} ${t}\n\n`;
+    csv += "Nama Tentor,Nama Siswa,Tingkat,Jumlah Pertemuan,Total Durasi (menit)\n";
+
+    rekapData.forEach(r=>{
+        csv += `${r.tentor},${r.siswa},${r.tingkatan},${r.pertemuan},${r.durasi}\n`;
+    });
+
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([csv],{type:"text/csv"}));
+    a.download = `Rekap_Absensi_${namaBulan}_${t}.csv`;
+    a.click();
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,157 @@
+*{
+    box-sizing: border-box;
+}
+
+body{
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: linear-gradient(135deg,#e5e7eb,#f8fafc);
+    margin:0;
+    padding:16px;
+}
+
+/* WRAPPER */
+.app, .container{
+    max-width: 1100px;
+    margin: auto;
+}
+
+/* CARD */
+.card, .container{
+    background:#ffffff;
+    padding:20px;
+    border-radius:14px;
+    box-shadow: 0 10px 25px rgba(0,0,0,.08);
+    margin-bottom:20px;
+}
+
+/* TITLE */
+h2{
+    text-align:center;
+    margin-bottom:16px;
+    color:#0f172a;
+}
+
+h3{
+    margin-bottom:12px;
+    color:#0f172a;
+}
+
+/* FORM */
+input, select, textarea{
+    width:100%;
+    padding:12px;
+    margin-top:10px;
+    border-radius:10px;
+    border:1px solid #d1d5db;
+    font-size:14px;
+}
+
+textarea{
+    resize:vertical;
+    min-height:80px;
+}
+
+/* BUTTON */
+button{
+    margin-top:14px;
+    padding:12px;
+    border:none;
+    border-radius:10px;
+    background:#0f172a;
+    color:#fff;
+    font-weight:600;
+    cursor:pointer;
+    transition:.2s;
+}
+
+button:hover{
+    background:#1e293b;
+}
+
+button.danger{
+    background:#dc2626;
+}
+
+button.danger:hover{
+    background:#b91c1c;
+}
+
+/* TOPBAR ADMIN */
+.topbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:20px;
+}
+
+.btn-logout{
+    background:#dc2626;
+    padding:8px 14px;
+    border-radius:8px;
+}
+
+/* TABLE */
+.table-wrapper{
+    overflow-x:auto;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:12px;
+    min-width:650px;
+}
+
+th, td{
+    border:1px solid #e5e7eb;
+    padding:10px;
+    text-align:center;
+    font-size:13px;
+}
+
+th{
+    background:#f1f5f9;
+    font-weight:600;
+}
+
+/* ACTION BUTTON ROW */
+.action-row{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+}
+
+/* UTIL */
+.hidden{
+    display:none;
+}
+
+/* ================= MOBILE ================= */
+@media (max-width: 600px){
+
+    body{
+        padding:12px;
+    }
+
+    h2{
+        font-size:20px;
+    }
+
+    h3{
+        font-size:16px;
+    }
+
+    input, select, textarea, button{
+        font-size:15px;
+    }
+
+    .topbar{
+        flex-direction:column;
+        gap:10px;
+        align-items:flex-start;
+    }
+
+    table{
+        font-size:12px;
+    }
+}

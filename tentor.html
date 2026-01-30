@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Absensi Tentor</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container">
+<h2>Absensi Tentor</h2>
+
+<form id="absenForm">
+
+<input type="text" id="tentor" placeholder="Nama Tentor" required>
+
+<input type="text" id="siswa" placeholder="Nama Siswa" required>
+
+<input
+    type="number"
+    id="jumlahSiswa"
+    placeholder="Jumlah Siswa"
+    min="1"
+    required
+>
+
+<select id="tingkatan" required>
+<option value="">Pilih Tingkatan</option>
+<option value="Preschool">Preschool</option>
+<option value="PAUD">PAUD</option>
+<option value="TK">TK</option>
+<option value="SD">SD</option>
+<option value="SMP">SMP</option>
+<option value="SMA">SMA</option>
+<option value="UMUM">UMUM</option>
+</select>
+
+<textarea id="alamat" placeholder="Alamat" required></textarea>
+
+<!-- DURASI BELAJAR -->
+<input
+    type="number"
+    id="durasi"
+    placeholder="Durasi Belajar (menit)"
+    min="1"
+    value="90"
+    required
+>
+
+<select id="status" required>
+<option value="">Status Kehadiran</option>
+<option value="Hadir">Hadir</option>
+<option value="Izin (Tentor)">Izin (Tentor)</option>
+<option value="Izin (Siswa)">Izin (Siswa)</option>
+</select>
+
+<button type="submit">Simpan Absensi</button>
+
+</form>
+</div>
+
+<script>
+document.getElementById("absenForm").addEventListener("submit", function(e){
+    e.preventDefault();
+
+    const statusValue = document.getElementById("status").value;
+    if(!statusValue){
+        alert("Status kehadiran wajib dipilih");
+        return;
+    }
+
+    const jumlah = parseInt(document.getElementById("jumlahSiswa").value);
+    if(!jumlah || jumlah < 1){
+        alert("Jumlah siswa harus diisi minimal 1");
+        return;
+    }
+
+    const durasiValue = parseInt(document.getElementById("durasi").value);
+    if(!durasiValue || durasiValue < 1){
+        alert("Durasi belajar harus diisi");
+        return;
+    }
+
+    const data = {
+        id: Date.now(),
+        tanggal: new Date().toLocaleDateString("id-ID"),
+        tentor: document.getElementById("tentor").value.trim(),
+        siswa: document.getElementById("siswa").value.trim(),
+        jumlahSiswa: jumlah,
+        tingkatan: document.getElementById("tingkatan").value,
+        alamat: document.getElementById("alamat").value.trim(),
+        status: statusValue,     // FIX undefined
+        durasi: durasiValue     // default 90, bisa diubah
+    };
+
+    let absensi = JSON.parse(localStorage.getItem("absensi")) || [];
+    absensi.push(data);
+    localStorage.setItem("absensi", JSON.stringify(absensi));
+
+    alert("Absensi berhasil disimpan");
+    this.reset();
+    document.getElementById("durasi").value = 90; // reset ke default
+});
+</script>
+
+</body>
+</html>
